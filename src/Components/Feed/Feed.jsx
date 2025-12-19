@@ -1,4 +1,4 @@
-import React, {useState} from 'react'
+/*import React, {useState} from 'react'
 import './Feed.css'
 import thumbnail1 from '../../assets/thumbnail1.png'
 import thumbnail2 from '../../assets/thumbnail2.png'
@@ -26,15 +26,131 @@ const Feed = ({category}) => {
         <div className='feed'>
             {data.map((item,index)=>{
                 return(
-            <Link to={'video/${item.snippet.categoryId}/${item.id}'} className='card'>
-                <img src={thumbnail1} alt=""/>
-                <h2>Best channel to learn coding that help you to be a web developer</h2>
-                <h3>GreatStack</h3>
-                <p>15k views &bull; 2 days ago</p>
+            <Link to={`video/${item.snippet.categoryId}/${item.id}`} className='card'>
+                <img src={item.snippet.thumbnails.medium.url} alt=""/>
+                <h2>{item.snippet.title}</h2>
+                <h3>{item.snippet.channelTitle}</h3>
+                <p>{value_converter(items.statistics.viewCount)} views &bull; {moment(item.snippet.publishedAt)}</p>
             </Link>
+            <div className='card'>
+                <img src={thumbnail2} alt="" />
+                <h2>Best channel to learn coding that help you to be a web developer</h2>
+                <h3>Greatstack</h3>
+                <p>15k views &bull; 2 days ago</p>
+            </div>
+            <div className='card'>
+                <img src={thumbnail3} alt="" />
+                <h2>Best channel to learn coding that </h2>
+            </div>
                 )
             })}
         </div>
     )
 }
 
+
+
+import React, { useState, useEffect } from 'react';
+import './Feed.css';
+import { Link } from 'react-router-dom';
+import moment from 'moment';
+import { API_KEY, value_converter } from '../../data';
+
+const Feed = ({ category }) => {
+    const [data, setData] = useState([]);
+
+    const fetchData = async () => {
+        const videoList_url =
+            `https://youtube.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&chart=mostPopular&regionCode=IN&maxResults=20&key=${API_KEY}`;
+
+        const response = await fetch(videoList_url);
+        const json = await response.json();
+        setData(json.items || []);
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, [category]);
+
+    return (
+        <div className="feed">
+            {data.map((item, index) => (
+                <Link
+                    key={index}
+                    to={`/video/${item.snippet.categoryId}/${item.id}`} 
+                    className="card"
+                >
+                    <img
+                        src={item.snippet.thumbnails.medium.url}
+                        alt={item.snippet.title}
+                    />
+
+                    <h2>{item.snippet.title}</h2>
+                    <h3>{item.snippet.channelTitle}</h3>
+
+                    <p>
+                        {value_converter(item.statistics.viewCount)} views •{" "}
+                        {moment(item.snippet.publishedAt).fromNow()}
+                    </p>
+                </Link>
+            ))}
+        
+        </div>
+      
+
+    );
+};
+
+export default Feed;
+*/
+import React, { useState, useEffect } from 'react';
+import './Feed.css';
+import { Link } from 'react-router-dom';
+import moment from 'moment';
+import { API_KEY, value_converter } from '../../data';
+
+const Feed = ({ category }) => {
+    const [data, setData] = useState([]);
+
+    const fetchData = async () => {
+        const videoList_url = `https://youtube.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&chart=mostPopular&regionCode=IN&maxResults=20&key=${API_KEY}`;
+
+           // `https://youtube.googleapis.com/youtube/v3/videos?part=snippet,contentDetails,statistics&chart=mostPopular&regionCode=IN&videoCategoryId=${category}&maxResults=20&key=${API_KEY}`;
+
+        const response = await fetch(videoList_url);
+        const json = await response.json();
+        setData(json.items || []);
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, [category]);
+
+    return (
+        <div className="feed">
+            {data.map((item, index) => (
+                <Link
+                    key={index}
+                    to={`/video/${item.snippet.categoryId}/${item.id}`}
+                    className="card"
+                >
+                    <img
+                        src={item.snippet.thumbnails.medium.url}
+                        alt={item.snippet.title}
+                    />
+
+                    <h2>{item.snippet.title}</h2>
+                    <h3>{item.snippet.channelTitle}</h3>
+
+                    <p>
+                        {value_converter(item.statistics.viewCount)} views •{" "}
+                        {moment(item.snippet.publishedAt).fromNow()}
+                    </p>
+                </Link>
+                
+            ))}
+        </div>
+    );
+};
+
+export default Feed;
